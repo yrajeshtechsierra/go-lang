@@ -2,7 +2,17 @@ package main
 
 import "fmt"
 
-type CalculatorSercice interface {
+type Logger interface {
+	Log(message string)
+}
+
+type ConsoleLogger struct{}
+
+func (ConsoleLogger) Log(message string) {
+	fmt.Println("[LOG]:", message)
+}
+
+type CalculatorService interface {
 	Calculate(a, b int) int
 }
 
@@ -33,13 +43,16 @@ func (DivService) Calculate(a, b int) int {
 	return a / b
 }
 
-func Run(s CalculatorSercice, x, y int) {
-	fmt.Println("Result: ", s.Calculate(x, y))
+func Run(s CalculatorService, logger Logger, x, y int) {
+	result := s.Calculate(x, y)
+	logger.Log(fmt.Sprintf("Calculated result of %d and %d = %d", x, y, result))
 }
 
 func main() {
-	Run(AddService{}, 10, 5) // 15
-	Run(SubService{}, 10, 5) // 5
-	Run(MulService{}, 10, 5) // 50
-	Run(DivService{}, 10, 5) // 2
+	logger := ConsoleLogger{}
+
+	Run(AddService{}, logger, 10, 5) // 15
+	Run(SubService{}, logger, 10, 5) // 5
+	Run(MulService{}, logger, 10, 5) // 50
+	Run(DivService{}, logger, 10, 5) // 2
 }
